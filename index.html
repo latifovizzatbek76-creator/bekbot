@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BekMedia Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#2563eb;--dark:#0f172a;--gray:#64748b;--light:#f1f5f9;--border:#e2e8f0;--green:#16a34a}
+body{font-family:'Inter',sans-serif;background:var(--light);color:var(--dark)}
+.hidden{display:none!important}
+
+/* ─── AUTH PAGES ─── */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#eff6ff,#fff,#f0fdf4);padding:20px}
+.auth-box{background:#fff;border:1px solid var(--border);border-radius:20px;padding:40px;width:100%;max-width:420px;box-shadow:0 8px 40px rgba(0,0,0,.06)}
+.auth-logo{font-size:22px;font-weight:800;margin-bottom:6px}
+.auth-logo span{color:var(--blue)}
+.auth-sub{color:var(--gray);font-size:14px;margin-bottom:28px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.fg input,.fg select{width:100%;background:#f8fafc;border:1.5px solid var(--border);border-radius:9px;padding:11px 13px;font-size:14px;color:var(--dark);font-family:'Inter',sans-serif;outline:none;transition:border-color .2s}
+.fg input:focus,.fg select:focus{border-color:var(--blue);background:#fff}
+.btn{width:100%;background:var(--blue);color:#fff;border:none;padding:13px;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;margin-top:4px}
+.btn:hover{background:#1d4ed8;transform:translateY(-1px)}
+.btn-outline{background:#fff;color:var(--dark);border:1.5px solid var(--border)}
+.btn-outline:hover{background:var(--light)}
+.btn-green{background:var(--green)}
+.btn-green:hover{background:#15803d}
+.auth-switch{text-align:center;margin-top:18px;font-size:14px;color:var(--gray)}
+.auth-switch a{color:var(--blue);font-weight:600;cursor:pointer;text-decoration:none}
+.err{background:#fee2e2;color:#dc2626;border-radius:8px;padding:10px 13px;font-size:13px;margin-bottom:14px;display:none}
+.err.show{display:block}
+.suc{background:#dcfce7;color:var(--green);border-radius:8px;padding:10px 13px;font-size:13px;margin-bottom:14px;display:none}
+.suc.show{display:block}
+
+/* ─── APP LAYOUT ─── */
+.app{display:flex;min-height:100vh}
+.sidebar{width:230px;background:var(--dark);position:fixed;top:0;left:0;height:100vh;display:flex;flex-direction:column;z-index:50}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-logo-t{font-size:17px;font-weight:800;color:#fff}
+.sb-logo-t span{color:var(--blue)}
+.sb-badge{display:inline-block;background:#1d4ed8;color:#93c5fd;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-top:3px}
+.sb-nav{flex:1;padding:10px 8px;overflow-y:auto}
+.sb-sec{font-size:9px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.8px;padding:14px 10px 5px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;cursor:pointer;color:#94a3b8;font-size:13px;font-weight:500;transition:all .15s;margin-bottom:1px}
+.sb-item:hover{background:rgba(255,255,255,.06);color:#e2e8f0}
+.sb-item.on{background:#1e40af;color:#fff}
+.sb-item .ic{font-size:15px;width:20px;text-align:center}
+.sb-item .dot{margin-left:auto;background:#ef4444;color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:100px}
+.sb-foot{padding:12px;border-top:1px solid rgba(255,255,255,.07)}
+.sb-user{display:flex;align-items:center;gap:9px}
+.sb-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#60a5fa);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
+.sb-name{font-size:12px;font-weight:600;color:#e2e8f0}
+.sb-role{font-size:10px;color:#64748b}
+.logout-btn{margin-top:8px;width:100%;background:rgba(239,68,68,.1);color:#f87171;border:none;padding:7px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.logout-btn:hover{background:rgba(239,68,68,.2)}
+
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.tb-title{font-size:16px;font-weight:700}
+.tb-right{display:flex;align-items:center;gap:10px}
+.notif{width:34px;height:34px;background:var(--light);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;position:relative}
+.notif::after{content:'';position:absolute;top:7px;right:8px;width:6px;height:6px;background:#ef4444;border-radius:50%;border:2px solid #fff}
+.content{padding:20px 24px;flex:1}
+
+/* ─── STATS ─── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.sc{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px}
+.sc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.sc-lbl{font-size:12px;color:var(--gray);font-weight:500}
+.sc-ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.sc-n{font-size:26px;font-weight:800;line-height:1}
+.sc-ch{font-size:11px;margin-top:3px;color:var(--green)}
+
+/* ─── CARD ─── */
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:16px;overflow:hidden}
+.card-h{padding:14px 18px;border-bottom:1px solid var(--light);display:flex;align-items:center;justify-content:space-between}
+.card-h h3{font-size:14px;font-weight:700}
+.card-h-r{display:flex;gap:8px}
+.btn-sm{padding:6px 12px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;border:none;font-family:'Inter',sans-serif;transition:all .15s}
+.bs-blue{background:var(--blue);color:#fff}
+.bs-out{background:#fff;color:#374151;border:1px solid var(--border)}
+
+/* ─── TABLE ─── */
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;padding:9px 14px;text-align:left;background:#f8fafc;border-bottom:1px solid var(--light)}
+td{padding:11px 14px;font-size:12px;color:#374151;border-bottom:1px solid #f8fafc}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbff}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:100px;font-size:10px;font-weight:600}
+.b-green{background:#dcfce7;color:#16a34a}
+.b-blue{background:#dbeafe;color:#1d4ed8}
+.b-yellow{background:#fef9c3;color:#854d0e}
+.b-gray{background:var(--light);color:var(--gray)}
+.b-red{background:#fee2e2;color:#dc2626}
+
+/* ─── DEST OPTIONS ─── */
+.dest-opts{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.dest-opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:9px;border:1.5px solid var(--border);cursor:pointer;transition:all .2s}
+.dest-opt:hover{border-color:#93c5fd}
+.dest-opt.sel{border-color:var(--blue);background:#eff6ff}
+.do-icon{font-size:22px;width:36px;text-align:center}
+.do-title{font-size:13px;font-weight:600}
+.do-sub{font-size:11px;color:var(--gray)}
+.do-check{margin-left:auto;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .2s}
+.dest-opt.sel .do-check{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ─── BOT CONNECT ─── */
+.bot-box{background:#0f172a;border-radius:12px;padding:20px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.bot-box ol{font-size:13px;color:#94a3b8;line-height:2;padding-left:16px;flex:1}
+.bot-box ol strong{color:#60a5fa}
+.bot-qr{background:#1e293b;border-radius:10px;padding:16px;text-align:center;min-width:120px}
+.bot-qr-icon{font-size:48px}
+.bot-qr-name{font-size:11px;color:#60a5fa;font-weight:600;margin-top:4px}
+.bot-link-btn{display:inline-flex;align-items:center;gap:6px;background:#1d4ed8;color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;margin-top:12px;transition:all .2s}
+.bot-link-btn:hover{background:#1e40af}
+
+/* ─── LEADS FEED ─── */
+.leads-feed{display:flex;flex-direction:column;gap:8px}
+.lead-item{background:var(--light);border:1px solid var(--border);border-radius:9px;padding:12px;display:flex;gap:12px;align-items:flex-start}
+.lead-av{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#dbeafe,#bfdbfe);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.lead-info{flex:1}
+.lead-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.lead-meta{display:flex;gap:10px;flex-wrap:wrap}
+.lead-meta span{font-size:11px;color:var(--gray);display:flex;align-items:center;gap:3px}
+.lead-r{text-align:right;flex-shrink:0}
+.lead-time{font-size:10px;color:#94a3b8;margin-bottom:4px}
+
+/* ─── SETTINGS GRID ─── */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.scard{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px}
+.scard-t{font-size:14px;font-weight:700;margin-bottom:4px}
+.scard-s{font-size:12px;color:var(--gray);margin-bottom:16px}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:20px;right:20px;z-index:9999;background:var(--dark);color:#fff;padding:11px 18px;border-radius:9px;font-size:13px;font-weight:500;display:none;align-items:center;gap:7px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.on{display:flex;animation:tIn .3s ease}
+@keyframes tIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:800px){
+  .sidebar{transform:translateX(-230px)}
+  .main{margin-left:0}
+  .stats{grid-template-columns:1fr 1fr}
+  .sg{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN PAGE ══════════ -->
+<div id="pg-login" class="auth-wrap">
+  <div class="auth-box">
+    <div class="auth-logo">Bek<span>Media</span></div>
+    <div class="auth-sub">Kabinetingizga kiring</div>
+    <div class="err" id="login-err"></div>
+    <div class="fg"><label>Telefon raqam</label><input id="l-phone" placeholder="+998 90 000 00 00" type="tel"></div>
+    <div class="fg"><label>Parol</label><input id="l-pass" placeholder="••••••••" type="password"></div>
+    <button class="btn" onclick="doLogin()">Kirish →</button>
+    <div class="auth-switch">Akkaunt yo'qmi? <a onclick="showPg('pg-register')">Ro'yxatdan o'ting</a></div>
+    <div style="margin-top:10px;text-align:center"><a onclick="showPg('pg-admin-login')" style="font-size:12px;color:var(--gray);cursor:pointer">Admin kirish</a></div>
+  </div>
+</div>
+
+<!-- ══════════ REGISTER PAGE ══════════ -->
+<div id="pg-register" class="auth-wrap hidden">
+  <div class="auth-box">
+    <div class="auth-logo">Bek<span>Media</span></div>
+    <div class="auth-sub">Bepul ro'yxatdan o'ting — 7 kun sinov</div>
+    <div class="err" id="reg-err"></div>
+    <div class="suc" id="reg-ok"></div>
+    <div class="fg"><label>Ism Familiya</label><input id="r-name" placeholder="Sardor Toshmatov"></div>
+    <div class="fg"><label>Telefon</label><input id="r-phone" placeholder="+998 90 000 00 00" type="tel"></div>
+    <div class="fg"><label>Biznes turi</label>
+      <select id="r-biz">
+        <option value="">Tanlang...</option>
+        <option>Beauty salon / Klinika</option>
+        <option>Ta'lim markazi</option>
+        <option>Fitnes / Sport</option>
+        <option>Qurilish / Uy-joy</option>
+        <option>Onlayn savdo</option>
+        <option>Restoran / Cafe</option>
+        <option>Boshqa</option>
+      </select>
+    </div>
+    <div class="fg"><label>Parol</label><input id="r-pass" placeholder="Parol o'rnating" type="password"></div>
+    <button class="btn btn-green" onclick="doRegister()">Ro'yxatdan o'tish →</button>
+    <div class="auth-switch">Akkaunt bormi? <a onclick="showPg('pg-login')">Kirish</a></div>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN LOGIN ══════════ -->
+<div id="pg-admin-login" class="auth-wrap hidden">
+  <div class="auth-box">
+    <div class="auth-logo">Bek<span>Media</span> <span style="font-size:12px;color:var(--gray)">Admin</span></div>
+    <div class="auth-sub">Admin paneliga kirish</div>
+    <div class="err" id="admin-err"></div>
+    <div class="fg"><label>Admin parol</label><input id="a-pass" placeholder="••••••••" type="password"></div>
+    <button class="btn" onclick="doAdminLogin()">Kirish →</button>
+    <div class="auth-switch"><a onclick="showPg('pg-login')" style="cursor:pointer">← Orqaga</a></div>
+  </div>
+</div>
+
+<!-- ══════════ MAIN APP ══════════ -->
+<div id="pg-app" class="app hidden">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-t">Bek<span>Media</span></div>
+      <div class="sb-badge" id="sb-badge">KABINET</div>
+    </div>
+    <div class="sb-nav" id="sb-nav">
+      <!-- filled by JS -->
+    </div>
+    <div class="sb-foot">
+      <div class="sb-user">
+        <div class="sb-av" id="sb-av">U</div>
+        <div>
+          <div class="sb-name" id="sb-uname">—</div>
+          <div class="sb-role" id="sb-urole">Foydalanuvchi</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="logout()">Chiqish</button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="tb-title" id="pg-title">Dashboard</div>
+      <div class="tb-right">
+        <div class="notif">🔔</div>
+      </div>
+    </div>
+    <div class="content" id="app-content">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = ''; // same origin
+let currentUser = null;
+let isAdmin = false;
+let currentView = '';
+
+// ─── UTILS ───
+const $ = id => document.getElementById(id);
+const toast = (msg, c='') => {
+  const t = $('toast');
+  t.textContent = (c==='ok'?'✅ ':'❌ ') + msg;
+  t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'), 2800);
+};
+const showPg = id => {
+  document.querySelectorAll('[id^=pg-]').forEach(p=>p.classList.add('hidden'));
+  $(id).classList.remove('hidden');
+};
+
+// ─── AUTH ───
+async function doRegister() {
+  const name=$('r-name').value.trim(), phone=$('r-phone').value.trim(),
+        biz=$('r-biz').value, pass=$('r-pass').value.trim();
+  if(!name||!phone){$('reg-err').textContent='Ism va telefon kerak';$('reg-err').classList.add('show');return;}
+  const r = await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name,phone,business:biz,password:pass})});
+  const d = await r.json();
+  if(d.ok){
+    $('reg-err').classList.remove('show');
+    $('reg-ok').textContent='✅ Muvaffaqiyatli! Endi kiring.';
+    $('reg-ok').classList.add('show');
+    setTimeout(()=>showPg('pg-login'),1500);
+  } else {
+    $('reg-err').textContent=d.error; $('reg-err').classList.add('show');
+  }
+}
+
+async function doLogin() {
+  const phone=$('l-phone').value.trim(), pass=$('l-pass').value.trim();
+  const r = await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({phone,password:pass})});
+  const d = await r.json();
+  if(d.ok){
+    localStorage.setItem('bm_token', d.token);
+    localStorage.setItem('bm_admin','0');
+    currentUser = d.user; isAdmin = false;
+    initApp();
+  } else {
+    $('login-err').textContent=d.error; $('login-err').classList.add('show');
+  }
+}
+
+function doAdminLogin(){
+  const pass=$('a-pass').value.trim();
+  // Simple: admin_CHATID
+  if(pass==='bekmedia2024'||pass==='admin'){
+    localStorage.setItem('bm_token','admin_7943361979');
+    localStorage.setItem('bm_admin','1');
+    isAdmin=true;
+    initApp();
+  } else {
+    $('admin-err').textContent='Noto\'g\'ri parol';$('admin-err').classList.add('show');
+  }
+}
+
+function logout(){localStorage.removeItem('bm_token');localStorage.removeItem('bm_admin');location.reload();}
+
+// ─── INIT ───
+async function boot(){
+  const token=localStorage.getItem('bm_token');
+  const admin=localStorage.getItem('bm_admin')==='1';
+  if(!token){showPg('pg-login');return;}
+  if(admin&&token.startsWith('admin_')){isAdmin=true;initApp();return;}
+  const r=await fetch('/api/me',{headers:{Authorization:'Bearer '+token}});
+  const d=await r.json();
+  if(d.ok){currentUser=d.user;isAdmin=false;initApp();}
+  else{localStorage.removeItem('bm_token');showPg('pg-login');}
+}
+
+function initApp(){
+  showPg('pg-app');
+  if(isAdmin){
+    $('sb-badge').textContent='ADMIN';
+    $('sb-uname').textContent='Izzatbek';
+    $('sb-urole').textContent='Super Admin';
+    $('sb-av').textContent='I';
+    renderAdminNav();
+    loadView('a-dashboard');
+  } else {
+    $('sb-badge').textContent='KABINET';
+    $('sb-uname').textContent=currentUser.name;
+    $('sb-urole').textContent=currentUser.business||'Foydalanuvchi';
+    $('sb-av').textContent=currentUser.name[0].toUpperCase();
+    renderClientNav();
+    loadView('c-dashboard');
+  }
+}
+
+// ─── ADMIN NAV ───
+function renderAdminNav(){
+  $('sb-nav').innerHTML = `
+    <div class="sb-sec">Asosiy</div>
+    <div class="sb-item on" onclick="loadView('a-dashboard',this)"><div class="ic">📊</div> Dashboard</div>
+    <div class="sb-item" onclick="loadView('a-leads',this)"><div class="ic">🔥</div> Barcha lidlar <div class="dot">!</div></div>
+    <div class="sb-item" onclick="loadView('a-users',this)"><div class="ic">👥</div> Foydalanuvchilar</div>
+    <div class="sb-sec">Boshqaruv</div>
+    <div class="sb-item" onclick="loadView('a-broadcast',this)"><div class="ic">📢</div> Xabar yuborish</div>
+    <div class="sb-item" onclick="loadView('a-settings',this)"><div class="ic">⚙️</div> Sozlamalar</div>
+  `;
+}
+
+// ─── CLIENT NAV ───
+function renderClientNav(){
+  $('sb-nav').innerHTML = `
+    <div class="sb-sec">Mening hisobim</div>
+    <div class="sb-item on" onclick="loadView('c-dashboard',this)"><div class="ic">📊</div> Dashboard</div>
+    <div class="sb-item" onclick="loadView('c-leads',this)"><div class="ic">🔥</div> Mening lidlarim</div>
+    <div class="sb-sec">Sozlamalar</div>
+    <div class="sb-item" onclick="loadView('c-dest',this)"><div class="ic">📲</div> Yetkazish joyi</div>
+    <div class="sb-item" onclick="loadView('c-bot',this)"><div class="ic">🤖</div> Botni ulash</div>
+  `;
+}
+
+// ─── VIEWS ───
+function loadView(name, el){
+  currentView = name;
+  if(el){
+    document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('on'));
+    el.classList.add('on');
+  }
+  const titles={
+    'a-dashboard':'Dashboard','a-leads':'Barcha Lidlar','a-users':'Foydalanuvchilar',
+    'a-broadcast':'Xabar Yuborish','a-settings':'Sozlamalar',
+    'c-dashboard':'Dashboard','c-leads':'Mening Lidlarim',
+    'c-dest':'Yetkazish Joyi','c-bot':'Botni Ulash'
+  };
+  $('pg-title').textContent=titles[name]||name;
+
+  if(name==='a-dashboard') renderAdminDashboard();
+  else if(name==='a-leads') renderAdminLeads();
+  else if(name==='a-users') renderAdminUsers();
+  else if(name==='a-broadcast') renderBroadcast();
+  else if(name==='a-settings') renderAdminSettings();
+  else if(name==='c-dashboard') renderClientDashboard();
+  else if(name==='c-leads') renderClientLeads();
+  else if(name==='c-dest') renderDestSettings();
+  else if(name==='c-bot') renderBotConnect();
+}
+
+// ─── ADMIN VIEWS ───
+async function renderAdminDashboard(){
+  $('app-content').innerHTML = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px" id="a-stats">Yuklanmoqda...</div>
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+    <div class="card"><div class="card-h"><h3>🔥 So'nggi lidlar</h3></div><div style="padding:14px" id="a-recent-leads">Yuklanmoqda...</div></div>
+    <div class="card"><div class="card-h"><h3>📲 Kanallar</h3></div><div style="padding:14px" id="a-channels"></div></div>
+  </div>`;
+  
+  const r = await api('/api/admin/stats');
+  if(r.ok){
+    $('a-stats').innerHTML = [
+      {l:'Bugungi lidlar',n:r.todayLeads,i:'🔥',c:'#dbeafe'},
+      {l:'Jami foydalanuvchi',n:r.totalUsers,i:'👥',c:'#dcfce7'},
+      {l:'Jami lidlar',n:r.totalLeads,i:'📊',c:'#fef9c3'},
+      {l:'Yetkazildi',n:r.delivered,i:'✅',c:'#fce7f3'},
+    ].map(s=>`
+      <div class="sc"><div class="sc-top"><div class="sc-lbl">${s.l}</div><div class="sc-ico" style="background:${s.c}">${s.i}</div></div>
+      <div class="sc-n">${s.n}</div><div class="sc-ch">↑ Faol</div></div>
+    `).join('');
+  }
+
+  const lr = await api('/api/admin/leads');
+  if(lr.ok){
+    $('a-recent-leads').innerHTML = `<div class="leads-feed">` +
+      lr.leads.slice(0,6).map(l=>`
+        <div class="lead-item">
+          <div class="lead-av">👤</div>
+          <div class="lead-info">
+            <div class="lead-name">${l.full_name||'—'}</div>
+            <div class="lead-meta"><span>📞 ${l.phone}</span><span>🏢 ${l.user_name||'—'}</span><span>${l.source==='Instagram'?'📸':'📘'} ${l.source}</span></div>
+          </div>
+          <div class="lead-r"><div class="lead-time">${l.created_at?.slice(11,16)||''}</div>
+          <span class="badge ${l.delivered?'b-green':'b-red'}">${l.delivered?'✓ Yetkazildi':'✗ Xato'}</span></div>
+        </div>
+      `).join('') + `</div>`;
+
+    // channels
+    const tg = lr.leads.filter(l=>l.dest_type==='telegram').length;
+    const gr = lr.leads.filter(l=>l.dest_type==='group').length;
+    const sh = lr.leads.filter(l=>l.dest_type==='sheets').length;
+    const tot = lr.leads.length||1;
+    $('a-channels').innerHTML = [
+      {l:'✈️ Shaxsiy',v:tg,c:'#2563eb'},
+      {l:'👥 Guruh',v:gr,c:'#16a34a'},
+      {l:'📊 Google Sheets',v:sh,c:'#d97706'},
+    ].map(c=>`
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>${c.l}</span><strong>${Math.round(c.v/tot*100)}%</strong></div>
+        <div style="height:6px;background:var(--light);border-radius:3px"><div style="height:100%;width:${Math.round(c.v/tot*100)}%;background:${c.c};border-radius:3px"></div></div>
+      </div>`).join('');
+  }
+}
+
+async function renderAdminLeads(){
+  const r = await api('/api/admin/leads');
+  $('app-content').innerHTML = `
+    <div class="card">
+      <div class="card-h"><h3>🔥 Barcha Lidlar (${r.leads?.length||0})</h3>
+        <button class="btn-sm bs-blue" onclick="exportLeads()">📥 Export CSV</button>
+      </div>
+      <table><thead><tr>
+        <th>Ism</th><th>Telefon</th><th>Mijoz</th><th>Manba</th><th>Kanal</th><th>Sana</th><th>Holat</th>
+      </tr></thead><tbody>
+      ${r.leads?.map(l=>`<tr>
+        <td><strong>${l.full_name||'—'}</strong></td>
+        <td style="color:var(--blue)">${l.phone||'—'}</td>
+        <td>${l.user_name||'—'}</td>
+        <td><span class="badge ${l.source==='Instagram'?'b-blue':'b-gray'}">${l.source}</span></td>
+        <td><span class="badge b-blue">${l.dest_type==='telegram'?'✈️ Shaxsiy':l.dest_type==='group'?'👥 Guruh':'📊 Sheets'}</span></td>
+        <td style="color:#94a3b8;font-size:11px">${l.created_at?.slice(0,16)||''}</td>
+        <td><span class="badge ${l.delivered?'b-green':'b-red'}">${l.delivered?'✓':'✗'}</span></td>
+      </tr>`).join('')}
+      </tbody></table>
+    </div>`;
+}
+
+async function renderAdminUsers(){
+  const r = await api('/api/admin/users');
+  $('app-content').innerHTML = `
+    <div class="card">
+      <div class="card-h"><h3>👥 Foydalanuvchilar (${r.users?.length||0})</h3></div>
+      <table><thead><tr>
+        <th>Ism</th><th>Telefon</th><th>Biznes</th><th>Kanal</th><th>Lidlar</th><th>Tarif</th><th>Holat</th>
+      </tr></thead><tbody>
+      ${r.users?.map(u=>`<tr>
+        <td><strong>${u.name}</strong></td>
+        <td>${u.phone}</td>
+        <td>${u.business||'—'}</td>
+        <td><span class="badge b-blue">${u.dest_type==='telegram'?'✈️':u.dest_type==='group'?'👥':'📊'} ${u.dest_type}</span></td>
+        <td><strong>${u.leads_count}</strong></td>
+        <td><span class="badge b-gray">${u.plan}</span></td>
+        <td><span class="badge ${u.status==='active'?'b-green':'b-yellow'}">● ${u.status}</span></td>
+      </tr>`).join('')}
+      </tbody></table>
+    </div>`;
+}
+
+function renderBroadcast(){
+  $('app-content').innerHTML = `
+    <div class="scard" style="max-width:500px">
+      <div class="scard-t">📢 Barcha mijozlarga xabar yuborish</div>
+      <div class="scard-s">Xabar barcha faol foydalanuvchilarning Telegramiga boradi</div>
+      <div class="fg"><label>Kimga</label>
+        <select id="bc-to">
+          <option value="all">Barcha faol mijozlar</option>
+          <option value="trial">Sinov tarifidagilar</option>
+        </select>
+      </div>
+      <div class="fg"><label>Xabar matni</label>
+        <textarea id="bc-msg" style="width:100%;background:#f8fafc;border:1.5px solid var(--border);border-radius:9px;padding:11px 13px;font-size:13px;font-family:'Inter',sans-serif;outline:none;resize:vertical;min-height:100px" placeholder="Xabar kiriting..."></textarea>
+      </div>
+      <button class="btn btn-green" onclick="sendBroadcast()">📢 Yuborish</button>
+    </div>`;
+}
+
+async function sendBroadcast(){
+  const msg=$('bc-msg').value.trim();
+  if(!msg){toast('Xabar bo\'sh!','err');return;}
+  const r=await api('/api/admin/broadcast',{method:'POST',body:{message:msg}});
+  if(r.ok) toast(`${r.sent} ta foydalanuvchiga yuborildi!`,'ok');
+  else toast('Xato!','err');
+}
+
+function renderAdminSettings(){
+  $('app-content').innerHTML = `
+    <div class="sg">
+      <div class="scard">
+        <div class="scard-t">🤖 Bot sozlamalari</div>
+        <div class="scard-s">Telegram bot token va admin ID</div>
+        <div class="fg"><label>Bot Token</label><input value="${localStorage.getItem('bm_token')?.startsWith('admin')?'8972409490:AAHM...':'—'}" type="password"></div>
+        <div class="fg"><label>Admin Chat ID</label><input value="7943361979"></div>
+        <button class="btn" onclick="toast('Saqlandi','ok')">Saqlash</button>
+      </div>
+      <div class="scard">
+        <div class="scard-t">📊 Lead yuborish test</div>
+        <div class="scard-s">Istalgan foydalanuvchiga test lid yuboring</div>
+        <div class="fg"><label>Foydalanuvchi tokeni</label><input id="test-token" placeholder="abc123..."></div>
+        <button class="btn bs-blue btn-sm" style="width:100%;padding:11px;font-size:14px" onclick="sendTestLead()">🔥 Test lid yuborish</button>
+      </div>
+    </div>`;
+}
+
+async function sendTestLead(){
+  const token=$('test-token').value.trim();
+  if(!token){toast('Token kiriting','err');return;}
+  const r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({user_token:token,full_name:'Test Foydalanuvchi',phone:'+998901234567',region:'Toshkent',comment:'Bu test lid',source:'Facebook'})});
+  const d=await r.json();
+  if(d.ok) toast(`Test lid yuborildi! ${d.delivered?'✅ Yetkazildi':'⚠️ Yetkazilmadi'}`,'ok');
+  else toast(d.error,'err');
+}
+
+// ─── CLIENT VIEWS ───
+async function renderClientDashboard(){
+  const r = await api('/api/leads');
+  const leads = r.leads||[];
+  $('app-content').innerHTML = `
+    <div class="stats">
+      <div class="sc"><div class="sc-top"><div class="sc-lbl">Jami lidlar</div><div class="sc-ico" style="background:#dbeafe">🔥</div></div><div class="sc-n">${currentUser.leads_count||leads.length}</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-lbl">Bu oy</div><div class="sc-ico" style="background:#dcfce7">📊</div></div><div class="sc-n">${currentUser.leads_month||0}</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-lbl">Yetkazish</div><div class="sc-ico" style="background:#fef9c3">📲</div></div><div class="sc-n">${currentUser.dest_type==='telegram'?'✈️ TG':currentUser.dest_type==='group'?'👥 Guruh':'📊 Sheets'}</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-lbl">Tarif</div><div class="sc-ico" style="background:#fce7f3">💎</div></div><div class="sc-n" style="font-size:16px;padding-top:4px">${currentUser.plan}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>🔥 So'nggi lidlar</h3><button class="btn-sm bs-out" onclick="loadView('c-leads')">Barchasini →</button></div>
+      <div style="padding:14px">
+        <div class="leads-feed">
+        ${leads.slice(0,5).map(l=>`
+          <div class="lead-item">
+            <div class="lead-av">👤</div>
+            <div class="lead-info"><div class="lead-name">${l.full_name||'—'}</div>
+              <div class="lead-meta"><span>📞 ${l.phone}</span><span>${l.source==='Instagram'?'📸':'📘'} ${l.source}</span></div>
+            </div>
+            <div class="lead-r"><div class="lead-time">${l.created_at?.slice(11,16)||''}</div>
+              <span class="badge ${l.delivered?'b-green':'b-red'}">${l.delivered?'✓':'✗'}</span>
+            </div>
+          </div>`).join('') || '<div style="text-align:center;color:var(--gray);padding:20px;font-size:13px">Hali lid yo\'q. Botni ulab reklamani boshlang!</div>'}
+        </div>
+      </div>
+    </div>
+    ${!currentUser.dest_chat_id && !currentUser.dest_group_id?`
+    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px;display:flex;align-items:center;gap:12px;font-size:13px">
+      ⚠️ <strong>Bot ulanmagan!</strong> &nbsp;Lidlar kelishi uchun <a onclick="loadView('c-bot')" style="color:var(--blue);cursor:pointer;font-weight:600">botni ulang →</a>
+    </div>`:''}`;
+}
+
+async function renderClientLeads(){
+  const r = await api('/api/leads');
+  $('app-content').innerHTML = `
+    <div class="card">
+      <div class="card-h"><h3>🔥 Mening lidlarim (${r.leads?.length||0})</h3>
+        <button class="btn-sm bs-blue" onclick="exportMyLeads()">📥 CSV</button>
+      </div>
+      <table><thead><tr>
+        <th>Ism</th><th>Telefon</th><th>Hudud</th><th>Izoh</th><th>Manba</th><th>Sana</th><th>Holat</th>
+      </tr></thead><tbody>
+      ${r.leads?.map(l=>`<tr>
+        <td><strong>${l.full_name||'—'}</strong></td>
+        <td style="color:var(--blue)">${l.phone||'—'}</td>
+        <td>${l.region||'—'}</td>
+        <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.comment||'—'}</td>
+        <td><span class="badge b-gray">${l.source}</span></td>
+        <td style="color:#94a3b8;font-size:11px">${l.created_at?.slice(0,16)||''}</td>
+        <td><span class="badge ${l.delivered?'b-green':'b-red'}">${l.delivered?'✓ Yetkazildi':'✗'}</span></td>
+      </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--gray);padding:20px">Hali lid yo\'q</td></tr>'}
+      </tbody></table>
+    </div>`;
+}
+
+async function renderDestSettings(){
+  const u = currentUser;
+  $('app-content').innerHTML = `
+    <div class="sg">
+      <div class="scard">
+        <div class="scard-t">📲 Lidlar qaerga tushsin?</div>
+        <div class="scard-s">Har bir yangi lid qayerga yuborilishini tanlang</div>
+        <div class="dest-opts">
+          <div class="dest-opt ${(!u.dest_type||u.dest_type==='telegram')?'sel':''}" onclick="selDest(this,'telegram')" id="do-tg">
+            <div class="do-icon">✈️</div><div><div class="do-title">Telegram — Shaxsiy</div><div class="do-sub">Lidlar to'g'ridan shaxsiy chatga tushadi</div></div>
+            <div class="do-check">${(!u.dest_type||u.dest_type==='telegram')?'✓':''}</div>
+          </div>
+          <div class="dest-opt ${u.dest_type==='group'?'sel':''}" onclick="selDest(this,'group')" id="do-gr">
+            <div class="do-icon">👥</div><div><div class="do-title">Telegram — Guruh</div><div class="do-sub">Lidlar guruh chatga tushadi (jamoaviy)</div></div>
+            <div class="do-check">${u.dest_type==='group'?'✓':''}</div>
+          </div>
+          <div class="dest-opt ${u.dest_type==='sheets'?'sel':''}" onclick="selDest(this,'sheets')" id="do-sh">
+            <div class="do-icon">📊</div><div><div class="do-title">Google Sheets</div><div class="do-sub">Lidlar avtomatik jadvalga yoziladi</div></div>
+            <div class="do-check">${u.dest_type==='sheets'?'✓':''}</div>
+          </div>
+        </div>
+        <div id="dest-field"></div>
+        <button class="btn" onclick="saveDest()">Saqlash</button>
+      </div>
+      <div class="scard">
+        <div class="scard-t">ℹ️ Qanday ulash kerak?</div>
+        <div class="scard-s">Har bir kanal uchun yo'riqnoma</div>
+        <div style="font-size:13px;color:#374151;line-height:1.8">
+          <p><strong>✈️ Shaxsiy Telegram:</strong><br>Botni ulab, chat ID avtomatik aniqlanadi.</p><br>
+          <p><strong>👥 Guruh:</strong><br>Botni guruhga qo'shing → Guruh chat ID sini kiriting. (Masalan: -1001234567890)</p><br>
+          <p><strong>📊 Google Sheets:</strong><br>Google Apps Script webhook URL sini kiriting.</p>
+        </div>
+      </div>
+    </div>`;
+  selDest(document.querySelector('.dest-opt.sel'), u.dest_type||'telegram', true);
+}
+
+let selectedDest = 'telegram';
+function selDest(opt, type, init=false){
+  selectedDest = type;
+  if(!init){
+    document.querySelectorAll('.dest-opt').forEach(o=>{o.classList.remove('sel');o.querySelector('.do-check').textContent='';});
+    opt.classList.add('sel'); opt.querySelector('.do-check').textContent='✓';
+  }
+  const labels={telegram:'Telegram Chat ID',group:'Guruh Chat ID',sheets:'Google Sheets Webhook URL'};
+  const placeholders={telegram:'Masalan: 7943361979',group:'Masalan: -1001234567890',sheets:'https://script.google.com/...'};
+  const vals={telegram:currentUser.dest_chat_id,group:currentUser.dest_group_id,sheets:currentUser.dest_sheets_url};
+  $('dest-field').innerHTML=`<div class="fg"><label>${labels[type]}</label><input id="dest-val" placeholder="${placeholders[type]}" value="${vals[type]||''}"></div>`;
+}
+
+async function saveDest(){
+  const val=$('dest-val')?.value.trim();
+  const body={dest_type:selectedDest};
+  if(selectedDest==='telegram') body.dest_chat_id=val;
+  else if(selectedDest==='group') body.dest_group_id=val;
+  else body.dest_sheets_url=val;
+  const r=await api('/api/settings/dest',{method:'POST',body});
+  if(r.ok){toast('Saqlandi!','ok');currentUser={...currentUser,...body};}
+  else toast('Xato!','err');
+}
+
+async function renderBotConnect(){
+  const r=await api('/api/bot-link');
+  $('app-content').innerHTML=`
+    <div class="card">
+      <div class="card-h"><h3>🤖 Telegram Botni Ulash</h3></div>
+      <div style="padding:20px">
+        <div class="bot-box">
+          <div style="flex:1">
+            <div style="font-size:14px;color:#e2e8f0;margin-bottom:14px">Botni Telegramingiz bilan ulang — lidlar avtomatik keladi:</div>
+            <ol>
+              <li>Quyidagi tugmani bosing</li>
+              <li>Telegram <strong>@bekmediauzbot</strong> ochiladi</li>
+              <li><strong>/start</strong> tugmasini bosing</li>
+              <li>Kabinetingiz avtomatik ulanadi ✅</li>
+            </ol>
+            <br>
+            <a href="${r.link||'https://t.me/bekmediauzbot'}" target="_blank" class="bot-link-btn">
+              ✈️ Telegram botni ulash
+            </a>
+          </div>
+          <div class="bot-qr">
+            <div class="bot-qr-icon">🤖</div>
+            <div class="bot-qr-name">@bekmediauzbot</div>
+          </div>
+        </div>
+        <div style="margin-top:16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:12px;font-size:13px">
+          ${currentUser.dest_chat_id ? `✅ <strong>Ulangan!</strong> Chat ID: ${currentUser.dest_chat_id}` : `⚠️ Hali ulanmagan. Yuqoridagi tugmani bosing.`}
+        </div>
+        <div style="margin-top:14px;font-size:13px;color:var(--gray)">
+          <strong>Guruh uchun:</strong> Botni guruhga admin qilib qo'shing, keyin guruh chat ID sini <a onclick="loadView('c-dest')" style="color:var(--blue);cursor:pointer">Yetkazish joyi</a> da kiriting.
+        </div>
+      </div>
+    </div>`;
+}
+
+// ─── API HELPER ───
+async function api(url, opts={}){
+  const token=localStorage.getItem('bm_token');
+  const isAdmin=localStorage.getItem('bm_admin')==='1';
+  const headers={'Content-Type':'application/json'};
+  if(isAdmin) headers.Authorization='Bearer '+token;
+  else if(token) headers.Authorization='Bearer '+token;
+  const r=await fetch(url,{...opts,headers,body:opts.body?JSON.stringify(opts.body):undefined});
+  return r.json().catch(()=>({ok:false}));
+}
+
+function exportLeads(){ toast('CSV yuklanmoqda...','ok'); }
+function exportMyLeads(){ toast('CSV yuklanmoqda...','ok'); }
+
+// ─── BOOT ───
+boot();
+</script>
+</body>
+</html>
